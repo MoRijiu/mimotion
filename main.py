@@ -34,6 +34,8 @@ def get_min_max_by_time(hour=None, minute=None):
     if minute is None:
         minute = time_bj.minute
     time_rate = min((hour * 60 + minute) / (22 * 60), 1)
+    if os.environ.get("NO_TIME_SCALE") == "1":
+        time_rate = 1
     min_step = get_int_value_default(config, 'MIN_STEP', 18000)
     max_step = get_int_value_default(config, 'MAX_STEP', 25000)
     return int(time_rate * min_step), int(time_rate * max_step)
@@ -304,6 +306,11 @@ if __name__ == "__main__":
     if "CONFIG" in os.environ:
         try:
             config = dict(json.loads(os.environ.get("CONFIG")))
+            # 仓库变量可覆盖步数范围，改步数不用再动 CONFIG 密钥
+            if os.environ.get("MIN_STEP"):
+                config["MIN_STEP"] = os.environ.get("MIN_STEP")
+            if os.environ.get("MAX_STEP"):
+                config["MAX_STEP"] = os.environ.get("MAX_STEP")
         except:
             print("CONFIG格式不正确，请检查Secret配置，请严格按照JSON格式：使用双引号包裹字段和值，逗号不能多也不能少")
             traceback.print_exc()
